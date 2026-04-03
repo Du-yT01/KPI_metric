@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIOSECURITY OS 2026 — Dashboard 8.2</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --bg2: #ffffff;
+      --bg3: #f0f2f6;
+      --bg4: #e4e7ed;
+      --border: rgba(0, 0, 0, 0.08);
+      --border2: rgba(0, 0, 0, 0.15);
+      --text: #1a1e2a;
+      --text2: #5a6272;
+      --text3: #9aa0ae;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --green-mid: #22c55e;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --amber-mid: #f59e0b;
+      --red: #991b1b;
+      --red-bg: #fee2e2;
+      --red-mid: #ef4444;
+      --blue: #1e40af;
+      --blue-bg: #dbeafe;
+      --blue-mid: #3b82f6;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .06)
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      margin-right: 28px
+    }
+
+    .nav-logo {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'IBM Plex Mono', monospace
+    }
+
+    .nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .nav-version {
+      font-size: 10px;
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-left: 6px
+    }
+
+    .nav-tabs {
+      display: flex
+    }
+
+    .nav-tab {
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .18s;
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: #f8f9fc
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent)
+    }
+
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace
+    }
+
+    .chip-red {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #fca5a5
+    }
+
+    .chip-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #86efac
+    }
+
+    .chip-blue {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid #93c5fd
+    }
+
+    .chip-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid #fcd34d
+    }
+
+    .page {
+      display: none;
+      padding: 22px
+    }
+
+    .page.active {
+      display: block
+    }
+
+    .page-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 18px
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px
+    }
+
+    .g4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .04)
+    }
+
+    .card-sm {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .04)
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 12px
+    }
+
+    .card-accent {
+      background: linear-gradient(135deg, #fff 0%, #eff6ff 100%);
+      border-color: #bfdbfe
+    }
+
+    .metric-val {
+      font-size: 30px;
+      font-weight: 300;
+      font-family: 'IBM Plex Mono', monospace;
+      line-height: 1
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 5px
+    }
+
+    /* Rank table */
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    .rank-table th {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .rank-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle
+    }
+
+    .rank-table tr:last-child td {
+      border-bottom: none
+    }
+
+    .rank-table tr:hover td {
+      background: #f8f9fc
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600
+    }
+
+    .s-green {
+      background: var(--green-bg);
+      color: var(--green)
+    }
+
+    .s-amber {
+      background: var(--amber-bg);
+      color: var(--amber)
+    }
+
+    .s-red {
+      background: var(--red-bg);
+      color: var(--red)
+    }
+
+    .mini-bar-wrap {
+      width: 80px;
+      height: 5px;
+      background: var(--bg4);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .mini-bar {
+      height: 100%;
+      border-radius: 3px
+    }
+
+    .sec-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sec-bar-row:last-child {
+      border-bottom: none
+    }
+
+    .sec-bar-label {
+      font-size: 12px;
+      color: var(--text2);
+      width: 76px;
+      flex-shrink: 0
+    }
+
+    .sec-bar-track {
+      flex: 1;
+      height: 7px;
+      background: var(--bg4);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .sec-bar-fill {
+      height: 100%;
+      border-radius: 4px
+    }
+
+    .sec-bar-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0
+    }
+
+    .km-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .km-item:last-child {
+      border-bottom: none
+    }
+
+    .km-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0
+    }
+
+    .km-name {
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .km-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 1px
+    }
+
+    /* HEATMAP */
+    .hm-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%
+    }
+
+    .hm-table {
+      border-collapse: separate;
+      border-spacing: 3px;
+      width: 100%;
+      min-width: 600px
+    }
+
+    .hm-table th {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 5px 6px;
+      text-align: center;
+      white-space: nowrap
+    }
+
+    .hm-table th.lh {
+      text-align: left;
+      padding-left: 4px
+    }
+
+    .hm-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 6px;
+      cursor: default;
+      transition: transform .12s, box-shadow .12s;
+      white-space: nowrap;
+      min-width: 42px;
+      letter-spacing: .2px
+    }
+
+    .hm-cell:hover {
+      transform: scale(1.08);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+      z-index: 2;
+      position: relative
+    }
+
+    .hm-row-label {
+      padding: 3px 4px;
+      vertical-align: middle
+    }
+
+    .hm-farm-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text)
+    }
+
+    .hm-farm-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 1px
+    }
+
+    .hm-item-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text3)
+    }
+
+    .hm-item-q {
+      font-size: 11px;
+      color: var(--text);
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text3)
+    }
+
+    .hm-legend-bar {
+      display: flex;
+      gap: 1px;
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .hm-swatch {
+      width: 22px;
+      height: 12px
+    }
+
+    /* Heatmap filter bar */
+    .hm-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--bg3);
+      border-radius: 8px;
+      border: 1px solid var(--border)
+    }
+
+    .hm-filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: .5px;
+      white-space: nowrap
+    }
+
+    .hm-btn {
+      padding: 4px 12px;
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all .15s;
+      background: #fff;
+      white-space: nowrap
+    }
+
+    .hm-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .hm-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500
+    }
+
+    .hm-view-btn {
+      padding: 5px 14px;
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      background: #fff;
+      transition: all .15s
+    }
+
+    .hm-view-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text)
+    }
+
+    .hm-section-badge {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600
+    }
+
+    /* Farm detail */
+    .farm-select-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px
+    }
+
+    .farm-btn {
+      padding: 6px 11px;
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .18s
+    }
+
+    .farm-btn:hover {
+      border-color: var(--accent);
+      color: var(--text)
+    }
+
+    .farm-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 500
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 14px
+    }
+
+    .spider-wrap {
+      position: relative;
+      height: 260px
+    }
+
+    .sc-section {
+      margin-bottom: 10px
+    }
+
+    .sc-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      background: var(--bg3);
+      border-radius: 7px 7px 0 0;
+      cursor: pointer;
+      border: 1px solid var(--border)
+    }
+
+    .sc-header:hover {
+      background: var(--bg4)
+    }
+
+    .sc-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px
+    }
+
+    .sc-items {
+      display: none;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 7px 7px
+    }
+
+    .sc-items.open {
+      display: block
+    }
+
+    .sc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      background: #fff
+    }
+
+    .sc-item:last-child {
+      border-bottom: none;
+      border-radius: 0 0 7px 7px
+    }
+
+    .sc-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      width: 110px;
+      flex-shrink: 0
+    }
+
+    .sc-q {
+      font-size: 12px;
+      flex: 1
+    }
+
+    .sc-score {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      width: 38px
+    }
+
+    .sc-link {
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 3px 7px;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      background: var(--accent-light);
+      transition: all 0.15s;
+    }
+
+    .sc-link:hover {
+      background: #dbeafe;
+      color: var(--blue)
+    }
+
+    .sc-killer {
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #fca5a5;
+      white-space: nowrap
+    }
+
+    /* Search */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 9px 13px;
+      background: #fff;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      outline: none
+    }
+
+    .search-input:focus {
+      border-color: var(--accent)
+    }
+
+    .search-btn {
+      padding: 9px 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap
+    }
+
+    .filter-chip {
+      padding: 4px 11px;
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all .18s;
+      background: #fff
+    }
+
+    .filter-chip:hover,
+    .filter-chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light)
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    .audit-table th {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .audit-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      vertical-align: middle
+    }
+
+    .audit-table tr:last-child td {
+      border-bottom: none
+    }
+
+    .audit-table tr:hover td {
+      background: #f8f9fc
+    }
+
+    .trend-up {
+      color: var(--green);
+      font-weight: 600
+    }
+
+    .trend-dn {
+      color: var(--red);
+      font-weight: 600
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .tl-item:last-child {
+      border-bottom: none
+    }
+
+    .tl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0
+    }
+
+    .tl-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text3);
+      width: 64px;
+      flex-shrink: 0
+    }
+
+    .tl-title {
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .tl-detail {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 1px
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600
+    }
+
+    .st-green {
+      background: var(--green-bg);
+      color: var(--green)
+    }
+
+    .st-amber {
+      background: var(--amber-bg);
+      color: var(--amber)
+    }
+
+    .st-red {
+      background: var(--red-bg);
+      color: var(--red)
+    }
+
+    .st-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0
+    }
+
+    @media(max-width:768px) {
+
+      .g2,
+      .g3,
+      .g4,
+      .detail-grid {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <div class="nav-brand">
+      <div class="nav-logo">BS</div>
+      <div><span class="nav-title">BIOSECURITY OS</span><span class="nav-version">v2.1</span></div>
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchPage('overview',0)">Tổng quan</div>
+      <div class="nav-tab" onclick="switchPage('heatmap',1)">Heatmap so sánh</div>
+      <div class="nav-tab" onclick="switchPage('detail',2)">Chi tiết trại</div>
+      <div class="nav-tab" onclick="switchPage('search',3)">Tra cứu lịch sử</div>
+    </div>
+    <div class="nav-right">
+      <span class="chip chip-green">● T3/2026</span>
+      <span class="chip chip-red">⚠ 14 killer</span>
+      <span class="chip chip-blue">9 trại</span>
+    </div>
+  </nav>
+
+  <!-- PAGE 1 OVERVIEW -->
+  <div id="page-overview" class="page active">
+    <div class="page-title">Tổng quan — Mục 8.2 Scorecard ATSH</div>
+    <div class="page-sub">Kỳ đánh giá tháng 3/2026 · SC-FIN-V1 Scorecard Trại thịt & Trại nái</div>
+    <div class="g4">
+      <div class="card-sm card-accent">
+        <div class="card-title">Điểm TB hệ thống</div>
+        <div class="metric-val" style="color:var(--blue)">68.9</div>
+        <div class="metric-sub">/ 100 điểm</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Killer metrics</div>
+        <div class="metric-val" style="color:var(--red)">14</div>
+        <div class="metric-sub">cases trong kỳ</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Trại Cao ≥80</div>
+        <div class="metric-val" style="color:var(--green)">3</div>
+        <div class="metric-sub">Đồng Nai · Bắc Ninh · Hà Nam</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Cần cải thiện &lt;60</div>
+        <div class="metric-val" style="color:var(--amber)">2</div>
+        <div class="metric-sub">Long An · Thái Bình</div>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="card-title">Xếp hạng trại — Điểm tổng</div>
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Trại</th>
+              <th>Tiến độ</th>
+              <th>Điểm</th>
+              <th>Killer</th>
+            </tr>
+          </thead>
+          <tbody id="rank-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="card-title">Spider chart — TB 4 phần</div>
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div style="position:relative;flex:2;min-height:200px;width:100%"><canvas id="spiderChartMain"></canvas></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:14px">
+            <div id="spider-legend-main" style="display:grid;grid-template-columns:1fr 1fr;column-gap:32px"></div>
+            <div
+              style="margin-top:12px;padding:10px 14px;background:#f8f9fc;border-radius:8px;font-size:11.5px;color:var(--text2);line-height:1.5;border:1px solid var(--border);text-align:center">
+              <strong style="color:var(--red)">Giám sát</strong> & <strong style="color:var(--amber)">Quy trình</strong>
+              hiện có điểm số thấp nhất — ưu tiên audit tuần tiếp theo.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Phân bố điểm — 9 trại</div>
+        <div style="position:relative;height:240px"><canvas id="distChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Killer metrics — cases</div>
+        <div id="km-list-main"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 HEATMAP -->
+  <div id="page-heatmap" class="page">
+    <div class="page-title">Heatmap so sánh các trại</div>
+    <div class="page-sub">So sánh trực quan giữa 9 trại — chọn phần hoặc tiêu chí để lọc chi tiết</div>
+
+    <div class="g4">
+      <div class="card-sm">
+        <div class="card-title">Tiêu chí tốt nhất</div>
+        <div style="font-size:13px;font-weight:600;color:var(--green)">Hành vi — Đồng Nai 1</div>
+        <div class="metric-sub">98 / 100</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Tiêu chí yếu nhất</div>
+        <div style="font-size:13px;font-weight:600;color:var(--red)">Hạ tầng — Thái Bình 1</div>
+        <div class="metric-sub">42 / 100</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Phần TB cao nhất</div>
+        <div style="font-size:13px;font-weight:600;color:var(--blue)">Hành vi — 74.3</div>
+        <div class="metric-sub">TB toàn hệ thống</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-title">Phần TB thấp nhất</div>
+        <div style="font-size:13px;font-weight:600;color:var(--amber)">Giám sát — 66.8</div>
+        <div class="metric-sub">Ưu tiên cải thiện</div>
+      </div>
+    </div>
+
+    <!-- Heatmap 4 phần -->
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:0">Tổng quan — 4 phần đánh giá × 9 trại</div>
+      </div>
+      <div class="hm-wrap">
+        <table class="hm-table" id="hm-sections"></table>
+      </div>
+      <div class="hm-legend">
+        <div id="hm-leg1"></div><span style="margin-left:12px;font-size:11px;color:var(--text3)">Thang 0–100</span>
+      </div>
+    </div>
+
+    <!-- Heatmap tiêu chí với filter -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Chi tiết tiêu chí scorecard</div>
+
+      <!-- Filter bar -->
+      <div class="hm-filter-bar">
+        <span class="hm-filter-label">Phần:</span>
+        <div class="hm-btn active" onclick="setHmFilter('section','all',this)">Tất cả</div>
+        <div class="hm-btn" onclick="setHmFilter('section','HW',this)" style="border-color:#3b82f660;color:#1e40af">Hạ
+          tầng</div>
+        <div class="hm-btn" onclick="setHmFilter('section','PR',this)" style="border-color:#f59e0b60;color:#92400e">Quy
+          trình</div>
+        <div class="hm-btn" onclick="setHmFilter('section','BH',this)" style="border-color:#22c55e60;color:#166534">Hành
+          vi</div>
+        <div class="hm-btn" onclick="setHmFilter('section','GS',this)" style="border-color:#ef444460;color:#991b1b">Giám
+          sát</div>
+        <div style="width:1px;height:20px;background:var(--border2);margin:0 4px"></div>
+        <span class="hm-filter-label">Chỉ số:</span>
+        <div class="hm-btn active" id="km-filter-all" onclick="setHmFilter('killer','all',this)">Tất cả tiêu chí</div>
+        <div class="hm-btn" onclick="setHmFilter('killer','only',this)" style="border-color:#ef444460;color:#991b1b">⚠
+          Chỉ killer items</div>
+        <div class="hm-btn" onclick="setHmFilter('killer','no',this)" style="border-color:#9aa0ae">Không killer</div>
+      </div>
+
+      <div class="hm-wrap">
+        <table class="hm-table" id="hm-items"></table>
+      </div>
+      <div class="hm-legend">
+        <div id="hm-leg2"></div><span style="margin-left:12px;font-size:11px;color:var(--text3)">⚠ = killer metric ·
+          Thang 0–10 · Hover để xem chi tiết</span>
+      </div>
+    </div>
+
+    <!-- Killer heatmap -->
+    <div class="card">
+      <div class="card-title">Killer Metrics — số lần vi phạm theo trại</div>
+      <div class="hm-wrap">
+        <table class="hm-table" id="hm-killer"></table>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:16px;font-size:11px;color:var(--text3);flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:4px"><span
+            style="width:14px;height:14px;border-radius:4px;background:#fee2e2;border:1px solid #ef4444;display:inline-block"></span>Critical
+          · P0</span>
+        <span style="display:flex;align-items:center;gap:4px"><span
+            style="width:14px;height:14px;border-radius:4px;background:#fef3c7;border:1px solid #f59e0b;display:inline-block"></span>High
+          · P1</span>
+        <span style="display:flex;align-items:center;gap:4px"><span
+            style="width:14px;height:14px;border-radius:4px;background:#f0f2f6;border:1px solid #d1d5db;display:inline-block"></span>Không
+          vi phạm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 FARM DETAIL -->
+  <div id="page-detail" class="page">
+    <div class="page-title">Chi tiết đánh giá từng trại</div>
+    <div class="page-sub">Điểm số, spider chart và Scorecard từng tiêu chí</div>
+    <div class="farm-select-bar" id="farm-select-bar"></div>
+    <div id="farm-detail-content"></div>
+  </div>
+
+  <!-- PAGE 4 SEARCH -->
+  <div id="page-search" class="page">
+    <div class="page-title">Tra cứu lịch sử đánh giá</div>
+    <div class="page-sub">Tìm kiếm theo trại, tiêu chí, killer metric hoặc kỳ đánh giá</div>
+    <div class="search-box">
+      <input class="search-input" id="searchInput" type="text" placeholder="Nhập tên trại, mã tiêu chí, kỳ..."
+        oninput="doSearch()">
+      <button class="search-btn" onclick="doSearch()">Tìm kiếm</button>
+    </div>
+    <div class="filter-row" id="filter-row"></div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px" id="search-kpis">
+      <div class="card-sm" style="border-left:3px solid var(--green-mid)">
+        <div class="card-title">Tăng trưởng TB</div>
+        <div class="metric-val" style="font-size:24px;color:var(--green)">+3.8</div>
+        <div class="metric-sub">điểm/kỳ (T1→T3)</div>
+      </div>
+      <div class="card-sm" style="border-left:3px solid var(--red-mid)">
+        <div class="card-title">Killer events</div>
+        <div class="metric-val" style="font-size:24px;color:var(--red)">20</div>
+        <div class="metric-sub">trong 3 kỳ gần nhất</div>
+      </div>
+      <div class="card-sm" style="border-left:3px solid var(--blue-mid)">
+        <div class="card-title">Cải thiện top 1</div>
+        <div style="font-size:13px;font-weight:600;color:var(--blue);margin-top:4px">Long An 1 · S03</div>
+        <div class="metric-sub">+10 điểm từ T1</div>
+      </div>
+      <div class="card-sm" style="border-left:3px solid var(--amber-mid)">
+        <div class="card-title">Cần lưu ý</div>
+        <div style="font-size:13px;font-weight:600;color:var(--amber);margin-top:4px">Phạm Thị Kiểm · SOW</div>
+        <div class="metric-sub">Giảm điểm T1→T2</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="card-title">Xu hướng điểm — 3 kỳ gần nhất</div>
+        <div style="position:relative;height:240px"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Timeline killer metrics</div>
+        <div id="timeline-list" style="max-height:240px;overflow-y:auto;padding-right:8px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Kết quả tra cứu</div>
+      <div style="overflow-x:auto">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Trại</th>
+              <th>Kỳ</th>
+              <th>Loại trại</th>
+              <th>Điểm</th>
+              <th>Δ so với kỳ trước</th>
+              <th>Killer</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="search-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const farms = [
+      { name: "Trại Đồng Nai 1", code: "S01", total: 96, ht: 95, qt: 97, hv: 98, gs: 94, killer: 0, status: "Cao", type: "Trại thịt", region: "Nam" },
+      { name: "Trại Bắc Ninh 1", code: "N02", total: 91, ht: 90, qt: 92, hv: 93, gs: 89, killer: 0, status: "Cao", type: "Trại thịt", region: "Bắc" },
+      { name: "Trại Hà Nam 1", code: "N01", total: 87, ht: 88, qt: 85, hv: 89, gs: 86, killer: 1, status: "Cao", type: "Trại nái", region: "Bắc" },
+      { name: "Trại Bình Dương 1", code: "S02", total: 78, ht: 78, qt: 76, hv: 80, gs: 78, killer: 0, status: "TB", type: "Trại thịt", region: "Nam" },
+      { name: "Phạm Thị Kiểm", code: "SOW", total: 72, ht: 78, qt: 68, hv: 74, gs: 66, killer: 0, status: "TB", type: "Trại nái", region: "Bắc" },
+      { name: "Trại Nghệ An 1", code: "C02", total: 66, ht: 65, qt: 70, hv: 64, gs: 65, killer: 0, status: "TB", type: "Trại thịt", region: "Trung" },
+      { name: "Trại Thanh Hóa 1", code: "C01", total: 65, ht: 62, qt: 66, hv: 68, gs: 64, killer: 2, status: "TB", type: "Trại thịt", region: "Trung" },
+      { name: "Trại Long An 1", code: "S03", total: 50, ht: 48, qt: 52, hv: 51, gs: 49, killer: 1, status: "Thấp", type: "Trại thịt", region: "Nam" },
+      { name: "Trại Thái Bình 1", code: "N03", total: 45, ht: 42, qt: 46, hv: 48, gs: 44, killer: 2, status: "Thấp", type: "Trại nái", region: "Bắc" },
+    ];
+    const scorecard = [
+      {
+        section: "Hạ tầng", tag: "HW", color: "#3b82f6", items: [
+          { code: "SC-FIN-V1-HW-01", q: "Hàng rào bao quanh trại nguyên vẹn", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-HW-02", q: "Cổng ra vào có khóa & kiểm soát", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-HW-03", q: "Khu cách ly đúng quy cách", type: "Điểm 0-5", killer: null },
+          { code: "SC-FIN-V1-HW-04", q: "Hệ thống sát trùng xe tải hoạt động", type: "Có/Không", killer: "RED_LINE_BREACH" },
+          { code: "SC-FIN-V1-HW-05", q: "Kho chứa cám cách ly đúng cách", type: "Điểm 0-5", killer: null },
+        ]
+      },
+      {
+        section: "Quy trình", tag: "PR", color: "#f59e0b", items: [
+          { code: "SC-FIN-V1-PR-01", q: "SOP tiếp nhận heo mới", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-PR-02", q: "SOP xử lý heo chết", type: "Có/Không", killer: "DEAD_PIG_PROTOCOL_BREACH" },
+          { code: "SC-FIN-V1-PR-03", q: "Lịch sát trùng định kỳ", type: "Điểm 0-5", killer: null },
+          { code: "SC-FIN-V1-PR-04", q: "Kiểm tra sức khỏe hàng ngày", type: "Điểm 0-5", killer: null },
+          { code: "SC-FIN-V1-PR-05", q: "SOP quản lý khách/xe ra vào", type: "Có/Không", killer: "UNKNOWN_VISITOR" },
+        ]
+      },
+      {
+        section: "Hành vi", tag: "BH", color: "#22c55e", items: [
+          { code: "SC-FIN-V1-BH-01", q: "Nhân viên thay đồ vào khu sạch", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-BH-02", q: "Tắm sát trùng trước khi vào chuồng", type: "Có/Không", killer: "RED_LINE_BREACH" },
+          { code: "SC-FIN-V1-BH-03", q: "Không mang thức ăn ngoài vào trại", type: "Có/Không", killer: "SWILL_FEED" },
+          { code: "SC-FIN-V1-BH-04", q: "Ghi chép sổ theo dõi ATSH", type: "Điểm 0-5", killer: null },
+        ]
+      },
+      {
+        section: "Giám sát", tag: "GS", color: "#ef4444", items: [
+          { code: "SC-FIN-V1-GS-01", q: "Camera an ninh 24/7", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-GS-02", q: "Báo cáo thực địa hàng tuần", type: "Có/Không", killer: null },
+          { code: "SC-FIN-V1-GS-03", q: "Log truy cập khu vực sạch", type: "Điểm 0-5", killer: null },
+        ]
+      },
+    ];
+    const killerMetrics = [
+      { code: "UNKNOWN_VISITOR", name: "Người lạ / nhà thầu không kiểm soát", count: 5, severity: "high" },
+      { code: "RED_LINE_BREACH", name: "Vi phạm vạch đỏ / ranh giới sạch-bẩn", count: 4, severity: "critical" },
+      { code: "DEAD_PIG_PROTOCOL_BREACH", name: "Sai SOP xử lý heo chết", count: 3, severity: "critical" },
+      { code: "SWILL_FEED", name: "Thức ăn thừa / thực phẩm lạ vào trại", count: 2, severity: "critical" },
+    ];
+    const frs = [
+      { code: "FR-04", name: "Cấu hình scorecard", done: true }, { code: "FR-05", name: "Nhiều mẫu template", done: true },
+      { code: "FR-06", name: "Tự đánh giá & audit", done: true }, { code: "FR-07", name: "Spider chart", done: true },
+      { code: "FR-08", name: "Killer metrics", done: true }, { code: "FR-09", name: "Trust score", done: false },
+    ];
+    const historyData = [
+      { farm: "S01", period: "T1/2026", score: 92, delta: +4, killer: 0, status: "Cao" }, { farm: "S01", period: "T2/2026", score: 94, delta: +2, killer: 0, status: "Cao" }, { farm: "S01", period: "T3/2026", score: 96, delta: +2, killer: 0, status: "Cao" },
+      { farm: "N02", period: "T1/2026", score: 85, delta: +6, killer: 0, status: "Cao" }, { farm: "N02", period: "T2/2026", score: 88, delta: +3, killer: 0, status: "Cao" }, { farm: "N02", period: "T3/2026", score: 91, delta: +3, killer: 0, status: "Cao" },
+      { farm: "N01", period: "T1/2026", score: 80, delta: +7, killer: 2, status: "Cao" }, { farm: "N01", period: "T2/2026", score: 83, delta: +3, killer: 1, status: "Cao" }, { farm: "N01", period: "T3/2026", score: 87, delta: +4, killer: 1, status: "Cao" },
+      { farm: "S02", period: "T1/2026", score: 70, delta: +8, killer: 1, status: "TB" }, { farm: "S02", period: "T2/2026", score: 74, delta: +4, killer: 0, status: "TB" }, { farm: "S02", period: "T3/2026", score: 78, delta: +4, killer: 0, status: "TB" },
+      { farm: "SOW", period: "T1/2026", score: 68, delta: -2, killer: 1, status: "TB" }, { farm: "SOW", period: "T2/2026", score: 70, delta: +2, killer: 0, status: "TB" }, { farm: "SOW", period: "T3/2026", score: 72, delta: +2, killer: 0, status: "TB" },
+      { farm: "C02", period: "T1/2026", score: 60, delta: +6, killer: 1, status: "TB" }, { farm: "C02", period: "T2/2026", score: 63, delta: +3, killer: 0, status: "TB" }, { farm: "C02", period: "T3/2026", score: 66, delta: +3, killer: 0, status: "TB" },
+      { farm: "C01", period: "T1/2026", score: 58, delta: +7, killer: 3, status: "TB" }, { farm: "C01", period: "T2/2026", score: 61, delta: +3, killer: 2, status: "TB" }, { farm: "C01", period: "T3/2026", score: 65, delta: +4, killer: 2, status: "TB" },
+      { farm: "S03", period: "T1/2026", score: 40, delta: +10, killer: 4, status: "Thấp" }, { farm: "S03", period: "T2/2026", score: 45, delta: +5, killer: 2, status: "Thấp" }, { farm: "S03", period: "T3/2026", score: 50, delta: +5, killer: 1, status: "Thấp" },
+      { farm: "N03", period: "T1/2026", score: 35, delta: +10, killer: 5, status: "Thấp" }, { farm: "N03", period: "T2/2026", score: 40, delta: +5, killer: 3, status: "Thấp" }, { farm: "N03", period: "T3/2026", score: 45, delta: +5, killer: 2, status: "Thấp" },
+    ];
+    const timelineEvents = [
+      { date: "03/2026", farm: "N03", code: "RED_LINE_BREACH", note: "Tài xế vào khu sạch không qua sát trùng", color: "#ef4444" },
+      { date: "03/2026", farm: "C01", code: "DEAD_PIG_PROTOCOL_BREACH", note: "Xử lý heo chết không đúng SOP", color: "#ef4444" },
+      { date: "03/2026", farm: "S03", code: "UNKNOWN_VISITOR", note: "Nhà thầu vào trại không kiểm soát", color: "#f59e0b" },
+      { date: "02/2026", farm: "N01", code: "DEAD_PIG_PROTOCOL_BREACH", note: "Báo cáo chậm 24h sau khi heo chết", color: "#ef4444" },
+      { date: "02/2026", farm: "N03", code: "SWILL_FEED", note: "Phát hiện thức ăn thừa trong khu ăn", color: "#f59e0b" },
+      { date: "01/2026", farm: "S03", code: "RED_LINE_BREACH", note: "Camera hàng rào mặt Nam bị tắt 6h", color: "#ef4444" },
+    ];
+
+    // Helpers
+    const scoreColor = s => s >= 80 ? 'var(--green)' : s >= 60 ? 'var(--amber)' : 'var(--red)';
+    const scoreClass = s => s >= 80 ? 's-green' : s >= 60 ? 's-amber' : 's-red';
+    const barColor = s => s >= 80 ? '#22c55e' : s >= 60 ? '#f59e0b' : '#ef4444';
+    const avg = k => Math.round(farms.reduce((a, f) => a + f[k], 0) / farms.length);
+
+    function switchPage(id, idx) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+    }
+
+    // ── PAGE 1 OVERVIEW ──
+    function buildOverview() {
+      const tbody = document.getElementById('rank-tbody');
+      farms.forEach((f, i) => {
+        tbody.innerHTML += `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3)">${i + 1}</td>
+      <td><div style="font-weight:500;font-size:13px">${f.name}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${f.code}·${f.type}·${f.region}</div></td>
+      <td><div class="mini-bar-wrap" style="width:90px"><div class="mini-bar" style="width:${f.total}%;background:${barColor(f.total)}"></div></div></td>
+      <td><span class="score-pill ${scoreClass(f.total)}">${f.total}</span></td>
+      <td>${f.killer > 0 ? `<span class="chip chip-red" style="font-size:10px">⚠${f.killer}</span>` : ''}</td>
+    </tr>`;
+      });
+
+      const kml = document.getElementById('km-list-main');
+      killerMetrics.forEach(k => { kml.innerHTML += `<div class="km-item"><div class="km-icon" style="background:${k.severity === 'critical' ? 'var(--red-bg)' : 'var(--amber-bg)'}">${k.severity === 'critical' ? '🔴' : '🟠'}</div><div style="flex:1;min-width:0"><div class="km-name">${k.name}</div><div class="km-code">${k.code}</div></div><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:${k.severity === 'critical' ? 'var(--red)' : 'var(--amber)'}">${k.count}</span></div>`; });
+
+      setTimeout(() => {
+        new Chart(document.getElementById('distChart'), {
+          type: 'bar',
+          data: { labels: farms.map(f => f.code), datasets: [{ data: farms.map(f => f.total), backgroundColor: farms.map(f => f.total >= 80 ? '#dcfce7' : f.total >= 60 ? '#fef3c7' : '#fee2e2'), borderColor: farms.map(f => barColor(f.total)), borderWidth: 1.5, borderRadius: 5 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => "Điểm: " + c.raw } } },
+            scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#9aa0ae' } }, y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,.05)' }, ticks: { font: { size: 10 }, color: '#9aa0ae', stepSize: 20 } } }
+          }
+        });
+        const sc = ['#3b82f6', '#f59e0b', '#22c55e', '#ef4444'], sd = ['ht', 'qt', 'hv', 'gs'].map(k => avg(k));
+        new Chart(document.getElementById('spiderChartMain'), {
+          type: 'radar',
+          data: { labels: ['Hạ tầng', 'Quy trình', 'Hành vi', 'Giám sát'], datasets: [{ data: sd, backgroundColor: 'rgba(37,99,235,.08)', borderColor: 'rgba(37,99,235,.7)', borderWidth: 2, pointBackgroundColor: sc, pointRadius: 4, pointBorderColor: '#fff', pointBorderWidth: 2 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: 5 }, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 9 }, color: '#9aa0ae', backdropColor: 'transparent' }, grid: { color: 'rgba(0,0,0,.06)' }, pointLabels: { font: { size: 12, weight: '500' }, color: '#5a6272' }, angleLines: { color: 'rgba(0,0,0,.06)' } } } }
+        });
+        const sl = document.getElementById('spider-legend-main');
+        ['Hạ tầng', 'Quy trình', 'Hành vi', 'Giám sát'].forEach((l, i) => { sl.innerHTML += `<div style="display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0;border-bottom:${i < 2 ? '1px dashed var(--border)' : 'none'}"><span style="width:10px;height:10px;border-radius:3px;background:${sc[i]};flex-shrink:0"></span><span style="color:var(--text);font-weight:500">${l}</span><span style="font-family:'IBM Plex Mono',monospace;margin-left:auto;color:${sc[i]};font-weight:700;font-size:14px">${sd[i]}</span></div>`; });
+      }, 80);
+    }
+
+    // ── PAGE 2 HEATMAP ──
+    // Discrete 5-color palette
+    function hmColor(v, max) {
+      const p = v / max;
+      if (p < 0.5) return { bg: '#ef4444', text: '#ffffff' };       // Red < 50%
+      if (p < 0.7) return { bg: '#f97316', text: '#ffffff' };       // Orange 50-69%
+      if (p < 0.8) return { bg: '#fcd34d', text: '#92400e' };       // Yellow 70-79%
+      if (p < 0.9) return { bg: '#86efac', text: '#166534' };       // L.Green 80-89%
+      return { bg: '#22c55e', text: '#ffffff' };                 // Green ≥ 90%
+    }
+    const hmColorSection = hmColor;
+
+    let hmSectionFilter = 'all';
+    let hmKillerFilter = 'all';
+
+    function setHmFilter(type, val, el) {
+      if (type === 'section') {
+        hmSectionFilter = val;
+        document.querySelectorAll('.hm-filter-bar .hm-btn').forEach(b => {
+          const onclick = b.getAttribute('onclick') || '';
+          if (onclick.includes("'section'")) b.classList.toggle('active', b === el);
+        });
+      } else {
+        hmKillerFilter = val;
+        document.querySelectorAll('.hm-filter-bar .hm-btn').forEach(b => {
+          const onclick = b.getAttribute('onclick') || '';
+          if (onclick.includes("'killer'")) b.classList.toggle('active', b === el);
+        });
+      }
+      renderHmItems();
+    }
+
+    function buildHeatmap() {
+      // ── Build discrete legends ──
+      ['hm-leg1', 'hm-leg2'].forEach((id, li) => {
+        const el = document.getElementById(id);
+        const ranges = [{ c: '#ef4444', l: li === 0 ? '< 50' : '< 5' }, { c: '#f97316', l: li === 0 ? '50–69' : '5–6' }, { c: '#fcd34d', l: li === 0 ? '70–79' : '7' }, { c: '#86efac', l: li === 0 ? '80–89' : '8' }, { c: '#22c55e', l: li === 0 ? '≥ 90' : '9–10' }];
+        let h = '';
+        ranges.forEach(r => { h += `<div style="display:flex;align-items:center;gap:4px;margin-right:10px"><span style="width:12px;height:12px;border-radius:3px;background:${r.c}"></span><span style="font-size:11px;color:var(--text3);font-weight:500">${r.l}</span></div>`; });
+        el.innerHTML = h;
+        el.style.display = 'flex';
+      });
+
+      // ── Section heatmap ──
+      const secs = [{ l: 'Hạ tầng', k: 'ht', tag: 'HW', color: '#3b82f6' }, { l: 'Quy trình', k: 'qt', tag: 'PR', color: '#f59e0b' }, { l: 'Hành vi', k: 'hv', tag: 'BH', color: '#22c55e' }, { l: 'Giám sát', k: 'gs', tag: 'GS', color: '#ef4444' }];
+      const ht = document.getElementById('hm-sections');
+      let h = '<thead><tr><th class="lh" style="min-width:160px">Trại</th>';
+      secs.forEach(s => { h += `<th><div style="display:flex;align-items:center;gap:4px;justify-content:center"><span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span>${s.l}</div></th>`; });
+      h += '<th>Tổng điểm</th></tr></thead><tbody>';
+      farms.forEach((f, fi) => {
+        const rowBg = fi % 2 === 0 ? '' : 'background:#fafbfc;';
+        h += `<tr style="${rowBg}"><td class="hm-row-label"><div class="hm-farm-name">${f.name}</div><div class="hm-farm-code">${f.code} · ${f.region}</div></td>`;
+        secs.forEach(s => {
+          const v = f[s.k]; const c = hmColorSection(v, 100);
+          h += `<td style="padding:2px"><div class="hm-cell" style="background:${c.bg};color:${c.text}" title="${s.l}: ${v}/100">${v}</div></td>`;
+        });
+        const ct = hmColorSection(f.total, 100);
+        h += `<td style="padding:2px"><div class="hm-cell" style="background:${ct.bg};color:${ct.text};font-size:13px;border:2px solid rgba(0,0,0,.12)" title="Tổng: ${f.total}">${f.total}</div></td>`;
+        h += '</tr>';
+      });
+      // avg row
+      h += `<tr style="border-top:2px solid var(--border2)"><td class="hm-row-label"><div style="font-size:11px;font-style:italic;color:var(--text3);padding:4px 0">Trung bình hệ thống</div></td>`;
+      secs.forEach(s => { const v = avg(s.k); const c = hmColorSection(v, 100); h += `<td style="padding:2px"><div class="hm-cell" style="background:${c.bg};color:${c.text};opacity:.8;font-style:italic">${v}</div></td>`; });
+      const at = Math.round(farms.reduce((a, f) => a + f.total, 0) / farms.length); const cat = hmColorSection(at, 100);
+      h += `<td style="padding:2px"><div class="hm-cell" style="background:${cat.bg};color:${cat.text};opacity:.8;font-style:italic">${at}</div></td></tr>`;
+      h += '</tbody>'; ht.innerHTML = h;
+
+      // ── Items heatmap (filterable) ──
+      renderHmItems();
+
+      // ── Killer heatmap ──
+      const kmData = {
+        UNKNOWN_VISITOR: { S01: 0, N02: 0, N01: 0, S02: 0, SOW: 0, C02: 0, C01: 1, S03: 1, N03: 1, severity: 'high' },
+        RED_LINE_BREACH: { S01: 0, N02: 0, N01: 0, S02: 0, SOW: 0, C02: 0, C01: 1, S03: 0, N03: 1, severity: 'critical' },
+        DEAD_PIG_PROTOCOL_BREACH: { S01: 0, N02: 0, N01: 1, S02: 0, SOW: 0, C02: 0, C01: 1, S03: 0, N03: 0, severity: 'critical' },
+        SWILL_FEED: { S01: 0, N02: 0, N01: 0, S02: 0, SOW: 0, C02: 0, C01: 0, S03: 0, N03: 1, severity: 'critical' },
+      };
+      const hk = document.getElementById('hm-killer');
+      let hkH = '<thead><tr><th class="lh" style="min-width:180px">Killer Metric</th>';
+      farms.forEach(f => { hkH += `<th>${f.code}</th>`; });
+      hkH += '<th>Tổng</th></tr></thead><tbody>';
+      killerMetrics.forEach((km, ki) => {
+        const d = kmData[km.code]; const isCrit = km.severity === 'critical';
+        const total = farms.reduce((a, f) => a + (d[f.code] || 0), 0);
+        const rowBg = ki % 2 === 0 ? '' : 'background:#fafbfc;';
+        hkH += `<tr style="${rowBg}"><td class="hm-row-label"><div style="display:flex;align-items:center;gap:6px"><div><div style="font-size:12px;font-weight:500">${km.name}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);margin-top:1px">${km.code}</div></div><span style="font-size:9px;padding:2px 6px;border-radius:10px;background:${isCrit ? '#fee2e2' : '#fef3c7'};color:${isCrit ? '#991b1b' : '#92400e'};font-weight:600;flex-shrink:0;margin-left:auto">${isCrit ? 'P0' : 'P1'}</span></div></td>`;
+        farms.forEach(f => {
+          const v = d[f.code] || 0;
+          let bg, col;
+          if (v === 0) { bg = '#f3f4f6'; col = '#9aa0ae'; }
+          else if (isCrit) { bg = `rgba(239,68,68,${0.15 + v * 0.3})`; col = '#7f1d1d'; }
+          else { bg = `rgba(245,158,11,${0.18 + v * 0.3})`; col = '#78350f'; }
+          hkH += `<td style="padding:2px"><div class="hm-cell" style="background:${bg};color:${col};font-size:13px" title="${km.name}: ${v} vi phạm tại ${f.name}">${v > 0 ? '⚠ ' + v : '—'}</div></td>`;
+        });
+        const totBg = total > 0 ? (isCrit ? '#fee2e2' : '#fef3c7') : '#f3f4f6';
+        const totCol = total > 0 ? (isCrit ? '#7f1d1d' : '#78350f') : '#9aa0ae';
+        hkH += `<td style="padding:2px"><div class="hm-cell" style="background:${totBg};color:${totCol};font-size:13px;font-weight:700;border:2px solid ${total > 0 ? (isCrit ? '#fca5a5' : '#fcd34d') : 'transparent'}">${total > 0 ? total : '—'}</div></td>`;
+        hkH += '</tr>';
+      });
+      hkH += '</tbody>'; hk.innerHTML = hkH;
+    }
+
+    function renderHmItems() {
+      const tagMap = { HW: 'ht', PR: 'qt', BH: 'hv', GS: 'gs' };
+      const secColors = { HW: '#3b82f6', PR: '#f59e0b', BH: '#22c55e', GS: '#ef4444' };
+      const secNames = { HW: 'Hạ tầng', PR: 'Quy trình', BH: 'Hành vi', GS: 'Giám sát' };
+      const hi = document.getElementById('hm-items');
+
+      // Build filtered item list
+      let filteredSecs = scorecard.filter(sec => hmSectionFilter === 'all' || sec.tag === hmSectionFilter);
+      let allItems = [];
+      filteredSecs.forEach(sec => {
+        sec.items.forEach((it, ii) => {
+          const include = hmKillerFilter === 'all' || (hmKillerFilter === 'only' && it.killer) || (hmKillerFilter === 'no' && !it.killer);
+          if (include) allItems.push({ ...it, secTag: sec.tag, secIdx: ii, secItems: sec.items.length });
+        });
+      });
+
+      if (allItems.length === 0) { hi.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:20px;color:var(--text3);font-size:13px">Không có tiêu chí nào phù hợp với bộ lọc hiện tại</td></tr>'; return; }
+
+      let h2 = '<thead><tr><th class="lh" style="min-width:200px">Tiêu chí</th>';
+      farms.forEach(f => { h2 += `<th><div style="display:flex;flex-direction:column;align-items:center;gap:1px"><span style="font-size:10px;font-weight:600">${f.code}</span><span style="font-size:9px;color:var(--text3);font-weight:400">${f.region}</span></div></th>`; });
+      h2 += '<th>TB</th></tr></thead><tbody>';
+
+      let lastTag = '';
+      allItems.forEach((it, rowIdx) => {
+        // Section divider when tag changes
+        if (it.secTag !== lastTag) {
+          lastTag = it.secTag;
+          const sc = secColors[it.secTag]; const sn = secNames[it.secTag];
+          h2 += `<tr><td colspan="${farms.length + 2}" style="padding:7px 8px;background:${sc}12;border-left:3px solid ${sc};font-size:11px;font-weight:700;color:${sc};letter-spacing:.3px">${sn}</td></tr>`;
+        }
+        const rowBg = rowIdx % 2 === 0 ? '' : 'background:#fafbfc;';
+        h2 += `<tr style="${rowBg}">`;
+        const shortCode = it.code.replace('SC-FIN-V1-', '');
+        h2 += `<td class="hm-row-label"><div style="display:flex;align-items:flex-start;gap:5px"><div><div style="display:flex;align-items:center;gap:4px"><span class="hm-item-code">${shortCode}</span>${it.killer ? `<span style="font-size:9px;padding:1px 5px;border-radius:10px;background:#fee2e2;color:#991b1b;font-weight:600">⚠</span>` : ''}</div><div class="hm-item-q" title="${it.q}">${it.q}</div></div></div></td>`;
+
+        const scores = [];
+        farms.forEach(f => {
+          const secScore = f[tagMap[it.secTag]];
+          const seed = (f.code.charCodeAt(0) + it.secIdx * 7) % 13 - 6;
+          const v = Math.max(0, Math.min(10, Math.round(secScore / 10 + seed * 0.4)));
+          scores.push(v);
+        });
+        const avgScore = Math.round(scores.reduce((a, v) => a + v, 0) / scores.length);
+        const minS = Math.min(...scores), maxS = Math.max(...scores);
+
+        scores.forEach((v, fi) => {
+          const c = hmColor(v, 10);
+          const isMin = v === minS && minS !== maxS;
+          const isMax = v === maxS && minS !== maxS;
+          const extra = isMin ? 'outline:2px solid #ef4444;outline-offset:-2px;' : isMax ? 'outline:2px solid #22c55e;outline-offset:-2px;' : '';
+          h2 += `<td style="padding:2px"><div class="hm-cell" style="background:${c.bg};color:${c.text};font-size:11px;padding:8px 3px;${extra}" title="${farms[fi].name}: ${v}/10">${v}</div></td>`;
+        });
+
+        const ca = hmColor(avgScore, 10);
+        h2 += `<td style="padding:2px"><div class="hm-cell" style="background:${ca.bg};color:${ca.text};font-size:11px;opacity:.85;font-style:italic">${avgScore}</div></td>`;
+        h2 += '</tr>';
+      });
+      h2 += '</tbody>'; hi.innerHTML = h2;
+    }
+
+    // ── PAGE 3 FARM DETAIL ──
+    let detailSpider = null;
+    function buildFarmSelect() {
+      const bar = document.getElementById('farm-select-bar');
+      farms.forEach((f, i) => {
+        const btn = document.createElement('div'); btn.className = 'farm-btn' + (i === 0 ? ' active' : '');
+        btn.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${f.code}</span> ${f.name}`;
+        btn.onclick = () => { document.querySelectorAll('.farm-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderFarmDetail(i); };
+        bar.appendChild(btn);
+      });
+      renderFarmDetail(0);
+    }
+
+    function renderFarmDetail(idx) {
+      const f = farms[idx];
+      const secs = [{ l: 'Hạ tầng', k: 'ht', c: '#3b82f6' }, { l: 'Quy trình', k: 'qt', c: '#f59e0b' }, { l: 'Hành vi', k: 'hv', c: '#22c55e' }, { l: 'Giám sát', k: 'gs', c: '#ef4444' }];
+      const tagMap = { HW: 'ht', PR: 'qt', BH: 'hv', GS: 'gs' };
+      const content = document.getElementById('farm-detail-content');
+      content.innerHTML = `
+  <div style="margin-bottom:14px;padding:14px 18px;background:#fff;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.04)">
+    <div><div style="font-size:17px;font-weight:600">${f.name}</div><div style="font-size:12px;color:var(--text2);margin-top:3px">${f.code} · ${f.type} · Miền ${f.region} · T3/2026</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      ${f.killer > 0 ? `<span class="chip chip-red">⚠ ${f.killer} killer flags</span>` : '<span class="chip chip-green">✓ Không có killer</span>'}
+      <span class="chip ${f.total >= 80 ? 'chip-green' : f.total >= 60 ? 'chip-amber' : 'chip-red'}" style="font-size:15px;padding:5px 14px">${f.total}</span>
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="card-title">Spider chart — 4 phần</div>
+      <div class="spider-wrap"><canvas id="detailSpider"></canvas></div>
+      <div class="divider"></div>
+      <div id="detail-sec-bars"></div>
+    </div>
+    <div class="card"><div class="card-title">Scorecard chi tiết</div><div id="detail-scorecard"></div></div>
+  </div>`;
+
+      const dsb = document.getElementById('detail-sec-bars');
+      secs.forEach(s => { const v = f[s.k]; dsb.innerHTML += `<div class="sec-bar-row"><span class="sec-bar-label">${s.l}</span><div class="sec-bar-track"><div class="sec-bar-fill" style="width:${v}%;background:${s.c}"></div></div><span class="sec-bar-val" style="color:${s.c}">${v}</span></div>`; });
+
+      if (detailSpider) detailSpider.destroy();
+      const sc = ['#3b82f6', '#f59e0b', '#22c55e', '#ef4444'];
+      detailSpider = new Chart(document.getElementById('detailSpider'), {
+        type: 'radar',
+        data: { labels: ['Hạ tầng', 'Quy trình', 'Hành vi', 'Giám sát'], datasets: [{ data: [f.ht, f.qt, f.hv, f.gs], backgroundColor: 'rgba(37,99,235,.08)', borderColor: 'rgba(37,99,235,.65)', borderWidth: 2, pointBackgroundColor: sc, pointRadius: 4, pointBorderColor: '#fff', pointBorderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, layout: { padding: 5 }, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 9 }, color: '#9aa0ae', backdropColor: 'transparent' }, grid: { color: 'rgba(0,0,0,.06)' }, pointLabels: { font: { size: 12, weight: '500' }, color: '#5a6272' }, angleLines: { color: 'rgba(0,0,0,.06)' } } } }
+      });
+
+      const dsc = document.getElementById('detail-scorecard');
+      scorecard.forEach(sec => {
+        const secScore = f[tagMap[sec.tag]];
+        dsc.innerHTML += `<div class="sc-section">
+      <div class="sc-header" onclick="this.nextElementSibling.classList.toggle('open')">
+        <span class="sc-tag" style="background:${sec.color}18;color:${sec.color};border:1px solid ${sec.color}40">${sec.section}</span>
+        <span style="flex:1;font-size:13px;font-weight:500;margin-left:4px">${sec.section}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:${sec.color}">${secScore}</span>
+        <span style="color:var(--text3);font-size:11px;margin-left:5px">▾</span>
+      </div>
+      <div class="sc-items open">
+        ${sec.items.map((it, ii) => {
+          const seed = (f.code.charCodeAt(0) + ii * 7) % 13 - 6;
+          const s = Math.max(0, Math.min(10, Math.round(secScore / 10 + seed * 0.4)));
+          const link = '#task-' + it.code;
+          return `<div class="sc-item">
+            <span class="sc-code">${it.code.replace('SC-FIN-V1-', '')}</span>
+            <span class="sc-q">${it.q}</span>
+            ${it.killer ? `<span class="sc-killer">⚠ ${it.killer}</span>` : ''}
+            <span class="sc-score" style="color:${s >= 7 ? 'var(--green)' : s >= 5 ? 'var(--amber)' : 'var(--red)'};margin-right:8px">${it.type === 'Có/Không' ? (secScore >= 70 ? 'Có' : 'Không') : s}/10</span>
+            <a href="${link}" class="sc-link" target="_blank">↗ Link CV</a>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+      });
+    }
+
+    // ── PAGE 4 SEARCH ──
+    let currentFilter = 'all';
+    function buildSearch() {
+      const fr = document.getElementById('filter-row');
+      [{ id: 'all', l: 'Tất cả' }, { id: 'Cao', l: 'Điểm Cao' }, { id: 'TB', l: 'Trung bình' }, { id: 'Thấp', l: 'Cần cải thiện' }, { id: 'killer', l: 'Có killer' }, { id: 'Bắc', l: 'Miền Bắc' }, { id: 'Nam', l: 'Miền Nam' }, { id: 'Trung', l: 'Miền Trung' }]
+        .forEach(f => {
+          const chip = document.createElement('div'); chip.className = 'filter-chip' + (f.id === 'all' ? ' active' : ''); chip.textContent = f.l;
+          chip.onclick = () => { document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); currentFilter = f.id; doSearch(); };
+          fr.appendChild(chip);
+        });
+      buildTimeline(); buildTrendChart(); doSearch();
+    }
+
+    function doSearch() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const tbody = document.getElementById('search-tbody'); tbody.innerHTML = '';
+      historyData.filter(h => {
+        const farm = farms.find(f => f.code === h.farm); if (!farm) return false;
+        const mQ = !q || farm.name.toLowerCase().includes(q) || h.farm.toLowerCase().includes(q) || h.period.includes(q);
+        let mF = true;
+        if (currentFilter === 'killer') mF = h.killer > 0;
+        else if (['Cao', 'TB', 'Thấp'].includes(currentFilter)) mF = h.status === currentFilter;
+        else if (['Bắc', 'Nam', 'Trung'].includes(currentFilter)) mF = farm.region === currentFilter;
+        return mQ && mF;
+      }).forEach(h => {
+        const farm = farms.find(f => f.code === h.farm);
+        tbody.innerHTML += `<tr>
+      <td><div style="font-weight:500">${farm.name}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${h.farm}</div></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2)">${h.period}</td>
+      <td style="font-size:12px;color:var(--text2)">${farm.type}</td>
+      <td><span class="score-pill ${scoreClass(h.score)}">${h.score}</span></td>
+      <td>${h.delta > 0 ? `<span class="trend-up">+${h.delta}</span>` : `<span class="trend-dn">${h.delta}</span>`}</td>
+      <td>${h.killer > 0 ? `<span class="chip chip-red" style="font-size:10px">⚠${h.killer}</span>` : '-'}</td>
+      <td><span class="status ${h.status === 'Cao' ? 'st-green' : h.status === 'Thấp' ? 'st-red' : 'st-amber'}"><span class="st-dot"></span>${h.status}</span></td>
+    </tr>`;
+      });
+    }
+
+    function buildTimeline() {
+      const tl = document.getElementById('timeline-list');
+      timelineEvents.forEach(e => {
+        const farm = farms.find(f => f.code === e.farm);
+        tl.innerHTML += `<div class="tl-item"><div class="tl-dot" style="background:${e.color}"></div><div class="tl-date">${e.date}</div><div><div class="tl-title">${farm.name} — <span style="font-family:'IBM Plex Mono',monospace;font-size:10px">${e.code}</span></div><div class="tl-detail">${e.note}</div></div></div>`;
+      });
+    }
+
+    function buildTrendChart() {
+      const colors = ['#22c55e', '#3b82f6', '#ef4444', '#f59e0b'];
+      const topFarms = ['S01', 'N02', 'S03', 'N03'];
+      new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: ['T1/2026', 'T2/2026', 'T3/2026'], datasets: topFarms.map((code, i) => ({
+            label: code, data: ['T1/2026', 'T2/2026', 'T3/2026'].map(p => { const h = historyData.find(x => x.farm === code && x.period === p); return h ? h.score : null; }),
+            borderColor: colors[i], backgroundColor: 'transparent', borderWidth: 2, pointRadius: 4, pointBackgroundColor: colors[i], pointBorderColor: '#fff', pointBorderWidth: 2, tension: .3
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { size: 11 }, color: '#5a6272', boxWidth: 12 } } },
+          scales: { x: { grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11 }, color: '#9aa0ae' } }, y: { min: 20, max: 100, grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11 }, color: '#9aa0ae', stepSize: 20 } } }
+        }
+      });
+    }
+
+    buildOverview(); buildHeatmap(); buildFarmSelect(); buildSearch();
+  </script>
+</body>
+
+</html>
